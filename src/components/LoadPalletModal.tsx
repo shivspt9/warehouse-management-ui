@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertCircle, PackagePlus, X } from "lucide-react";
 import { ApiError } from "../api/client";
 import { wmsApi } from "../api/wmsApi";
@@ -27,15 +27,17 @@ export function LoadPalletModal({
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const locationsRef = useRef(locations);
+  locationsRef.current = locations;
 
   useEffect(() => {
     if (!isOpen) return;
     setError(null);
-    const firstEmpty = locations.find(
+    const firstEmpty = locationsRef.current.find(
       (loc) => loc.location_type === "STORAGE" && loc.status === "EMPTY"
     );
     setLocationCode(initialLocationCode || firstEmpty?.code || "B2");
-  }, [isOpen, initialLocationCode, locations]);
+  }, [isOpen, initialLocationCode]);
 
   if (!isOpen) return null;
 

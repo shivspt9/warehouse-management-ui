@@ -17,6 +17,21 @@ function assertCredentialsConfigured() {
   }
 }
 
+function attachConsoleErrorTracker(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      const text = msg.text();
+      // Ignore expected browser network logs for intentional negative API tests (400/401/403/409).
+      if (!text.includes("Failed to load resource: the server responded with a status of")) {
+        errors.push(`console.error: ${text}`);
+      }
+    }
+  });
+  return errors;
+}
+
 async function loginAs(page: Page, username: string, password: string) {
   await page.goto("/login");
   await page.fill('input[name="username"]', username);
@@ -39,6 +54,8 @@ test.describe("GridSync WMS End-to-End Suite", () => {
     page,
     request,
   }) => {
+    const errors = attachConsoleErrorTracker(page);
+
     // 14a. Unauthenticated user redirected to login
     await page.goto("/warehouse");
     await expect(page).toHaveURL(/\/login/);
@@ -74,11 +91,14 @@ test.describe("GridSync WMS End-to-End Suite", () => {
       headers: { Authorization: `Bearer ${audToken}` },
     });
     expect(audUsersRes.status()).toBe(403);
+
+    expect(errors).toEqual([]);
   });
 
   test("4 & 12 & 13: Warehouse 5x5 map, dashboard statistics/7-day charts, and shuttle page", async ({
     page,
   }) => {
+    const errors = attachConsoleErrorTracker(page);
     await loginAs(page, AUDITOR_USER, AUDITOR_PASS);
 
     // 12. Dashboard statistics & 7-day trend charts
@@ -117,6 +137,8 @@ test.describe("GridSync WMS End-to-End Suite", () => {
     await expect(page).toHaveURL(/\/shuttle/);
     await expect(page.getByTestId("shuttle-card-SH-01")).toBeVisible();
     await expect(page.getByText("Battery Level").first()).toBeVisible();
+
+    expect(errors).toEqual([]);
   });
 
   test("8 & 9: Auditor is blocked from load/unload operations in backend API", async ({
@@ -145,92 +167,156 @@ test.describe("GridSync WMS End-to-End Suite", () => {
     expect(unloadRes.status()).toBe(403);
   });
 
-  test("6, 7, 10 & 11: Technician load/unload workflow, invalid data, and duplicate rejection", async ({
-    page,
+  test("6, 7, 10 & 11: Technician load/unload workflow, invalid data, duplicate & live cross-session sync", async ({
+    browser,
   }) => {
-    await loginAs(page, TECH_USER, TECH_PASS);
-    await page.getByRole("link", { name: "Warehouse Map" }).click();
-    await expect(page.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "EMPTY");
+    const techContext = await browser.newContext();
+    const auditorContext = await browser.newContext();
+    const techPage = await techContext.newPage();
+    const auditorPage = await auditorContext.newPage();
 
-    const uniqueSuffix = Date.now().toString().slice(-6);
-    const palletNo = `PLT-E2E-${uniqueSuffix}`;
-    const barcode = `BC-E2E-${uniqueSuffix}`;
+    const techErrors = attachConsoleErrorTracker(techPage);
+    const auditorErrors = attachConsoleErrorTracker(auditorPage);
 
-    // 10. Invalid pallet data rejected (Transfer point A1 and zero quantity)
-    await page.getByTestId("open-load-pallet-modal").click();
-    await page.fill('input[name="pallet_number"]', palletNo);
-    await page.fill('input[name="barcode"]', barcode);
-    await page.fill('input[name="item_name"]', "E2E Hydraulic Pump");
-    await page.fill('input[name="quantity"]', "0");
-    await page.selectOption('select[name="location_code"]', "A3");
-    await page.click('[data-testid="submit-load-pallet"]');
-    await expect(page.getByTestId("load-pallet-error")).toContainText("greater than 0");
+    try {
+      await loginAs(auditorPage, AUDITOR_USER, AUDITOR_PASS);
+      await auditorPage.getByRole("link", { name: "Warehouse Map" }).click();
+      await expect(auditorPage.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "EMPTY");
 
-    await page.fill('input[name="quantity"]', "12");
-    await page.selectOption('select[name="location_code"]', "A1");
-    await page.click('[data-testid="submit-load-pallet"]');
-    await expect(page.getByTestId("load-pallet-error")).toContainText("Transfer Point");
+      await loginAs(techPage, TECH_USER, TECH_PASS);
+      await techPage.getByRole("link", { name: "Warehouse Map" }).click();
+      await expect(techPage.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "EMPTY");
 
-    // 6. Technician successfully loads a pallet into A3
-    await page.selectOption('select[name="location_code"]', "A3");
-    await page.click('[data-testid="submit-load-pallet"]');
-    await expect(page.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "OCCUPIED");
+      const uniqueSuffix = Date.now().toString().slice(-6);
+      const palletNo = `PLT-E2E-${uniqueSuffix}`;
+      const barcode = `BC-E2E-${uniqueSuffix}`;
 
-    // Verify persistence across full page reload
-    await page.reload();
-    await expect(page.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "OCCUPIED");
-    await page.getByTestId("grid-cell-A3").click();
-    await expect(page.getByTestId("detail-pallet-number")).toHaveText(palletNo);
+      // 10. Invalid pallet data rejected (zero quantity and Transfer Point A1)
+      await techPage.getByTestId("open-load-pallet-modal").click();
+      await techPage.fill('input[name="pallet_number"]', palletNo);
+      await techPage.fill('input[name="barcode"]', barcode);
+      await techPage.fill('input[name="item_name"]', "E2E Hydraulic Pump");
+      await techPage.fill('input[name="quantity"]', "0");
+      await techPage.selectOption('select[name="location_code"]', "A3");
+      await techPage.click('[data-testid="submit-load-pallet"]');
+      await expect(techPage.getByTestId("load-pallet-error")).toContainText("greater than 0");
 
-    // 11. Duplicate pallet number and duplicate barcode rejected
-    await page.getByTestId("open-load-pallet-modal").click();
-    await page.fill('input[name="pallet_number"]', palletNo);
-    await page.fill('input[name="barcode"]', `BC-NEW-${uniqueSuffix}`);
-    await page.fill('input[name="item_name"]', "Duplicate Pallet Test");
-    await page.fill('input[name="quantity"]', "5");
-    await page.selectOption('select[name="location_code"]', "E5");
-    await page.click('[data-testid="submit-load-pallet"]');
-    await expect(page.getByTestId("load-pallet-error")).toContainText("already active");
+      await techPage.fill('input[name="quantity"]', "12");
+      await techPage.selectOption('select[name="location_code"]', "A1");
+      await techPage.click('[data-testid="submit-load-pallet"]');
+      await expect(techPage.getByTestId("load-pallet-error")).toContainText("Transfer Point");
 
-    await page.fill('input[name="pallet_number"]', `PLT-NEW-${uniqueSuffix}`);
-    await page.fill('input[name="barcode"]', barcode);
-    await page.click('[data-testid="submit-load-pallet"]');
-    await expect(page.getByTestId("load-pallet-error")).toContainText("already assigned");
-    await page.getByRole("button", { name: "Cancel" }).click();
+      // 6. Technician successfully loads a pallet into A3
+      await techPage.selectOption('select[name="location_code"]', "A3");
+      await techPage.click('[data-testid="submit-load-pallet"]');
+      await expect(techPage.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "OCCUPIED");
 
-    // 7. Technician unloads pallet from A3 and verifies persistence
-    await page.getByTestId("grid-cell-A3").click();
-    await page.getByTestId("unload-pallet-button").click();
-    await page.getByTestId("confirm-unload-button").click();
-    await expect(page.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "EMPTY");
+      // Cross-session live polling: Auditor sees A3 turn OCCUPIED within 5 seconds without reload
+      await expect(auditorPage.getByTestId("grid-cell-A3")).toHaveAttribute(
+        "data-status",
+        "OCCUPIED",
+        { timeout: 6000 }
+      );
 
-    await page.reload();
-    await expect(page.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "EMPTY");
+      // Verify persistence across full page reload
+      await techPage.reload();
+      await expect(techPage.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "OCCUPIED");
+      await techPage.getByTestId("grid-cell-A3").click();
+      await expect(techPage.getByTestId("detail-pallet-number")).toHaveText(palletNo);
+
+      // 11. Duplicate pallet number, duplicate barcode, and occupied location rejected
+      await techPage.getByTestId("open-load-pallet-modal").click();
+      await techPage.fill('input[name="pallet_number"]', palletNo);
+      await techPage.fill('input[name="barcode"]', `BC-NEW-${uniqueSuffix}`);
+      await techPage.fill('input[name="item_name"]', "Duplicate Pallet Test");
+      await techPage.fill('input[name="quantity"]', "5");
+      await techPage.selectOption('select[name="location_code"]', "E5");
+      await techPage.click('[data-testid="submit-load-pallet"]');
+      await expect(techPage.getByTestId("load-pallet-error")).toContainText("already active");
+
+      await techPage.fill('input[name="pallet_number"]', `PLT-NEW-${uniqueSuffix}`);
+      await techPage.fill('input[name="barcode"]', barcode);
+      await techPage.click('[data-testid="submit-load-pallet"]');
+      await expect(techPage.getByTestId("load-pallet-error")).toContainText("already assigned");
+
+      await techPage.fill('input[name="barcode"]', `BC-UNIQ-${uniqueSuffix}`);
+      await techPage.selectOption('select[name="location_code"]', "A3");
+      await techPage.click('[data-testid="submit-load-pallet"]');
+      await expect(techPage.getByTestId("load-pallet-error")).toContainText("already occupied");
+      await techPage.getByRole("button", { name: "Cancel" }).click();
+
+      // 7. Technician unloads pallet from A3 and verifies cross-session sync & persistence
+      await techPage.getByTestId("grid-cell-A3").click();
+      await techPage.getByTestId("unload-pallet-button").click();
+      await techPage.getByTestId("confirm-unload-button").click();
+      await expect(techPage.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "EMPTY");
+
+      await expect(auditorPage.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "EMPTY", {
+        timeout: 6000,
+      });
+
+      await techPage.reload();
+      await expect(techPage.getByTestId("grid-cell-A3")).toHaveAttribute("data-status", "EMPTY");
+
+      expect(techErrors).toEqual([]);
+      expect(auditorErrors).toEqual([]);
+    } finally {
+      await techContext.close();
+      await auditorContext.close();
+    }
   });
 
-  test("5: Admin can create a user and manage access", async ({ page }) => {
+  test("5: Admin user lifecycle (create, search, reset password, deactivate, delete)", async ({
+    page,
+  }) => {
+    const errors = attachConsoleErrorTracker(page);
     await loginAs(page, ADMIN_USER, ADMIN_PASS);
     await page.getByRole("link", { name: "User Management" }).click();
     await expect(page).toHaveURL(/\/users/);
 
     const username = `e2e_op_${Date.now().toString().slice(-6)}`;
-    const userPass = "TempE2E#Pass2026!";
+    const initialPass = "TempE2E#Pass2026!";
+    const updatedPass = "ResetE2E#Pass2026!";
 
     await page.getByTestId("open-create-user-modal").click();
     await page.fill('input[name="username"]', username);
     await page.fill('input[name="full_name"]', "E2E Created Operator");
     await page.fill('input[name="email"]', `${username}@example.com`);
     await page.selectOption('select[name="role"]', "TECHNICIAN");
-    await page.fill('input[name="password"]', userPass);
+    await page.fill('input[name="password"]', initialPass);
     await page.click('[data-testid="submit-create-user"]');
 
     const row = page.getByTestId(`user-row-${username}`);
     await expect(row).toBeVisible();
 
-    // Verify new user can log in
+    // Search filter finds the user
+    await page.fill('[data-testid="user-search-input"]', username);
+    await expect(row).toBeVisible();
+
+    // Reset password
+    await row.getByRole("button", { name: "Reset PW" }).click();
+    const resetInputs = page.locator('div[role="dialog"] input[type="password"]');
+    await resetInputs.nth(0).fill(updatedPass);
+    await resetInputs.nth(1).fill(updatedPass);
+    await page.getByRole("button", { name: "Update Password" }).click();
+    await expect(page.getByText("Password Reset")).toBeVisible();
+
+    // Verify new password works at login
     await logout(page);
-    await loginAs(page, username, userPass);
+    await loginAs(page, username, updatedPass);
     await logout(page);
+
+    // Deactivate user and verify login is blocked
+    await loginAs(page, ADMIN_USER, ADMIN_PASS);
+    await page.getByRole("link", { name: "User Management" }).click();
+    await page.getByTestId(`user-row-${username}`).getByRole("button", { name: "Deactivate" }).click();
+    await expect(page.getByTestId(`user-row-${username}`).getByText("Inactive")).toBeVisible();
+
+    await logout(page);
+    await page.fill('input[name="username"]', username);
+    await page.fill('input[name="password"]', updatedPass);
+    await page.click('[data-testid="login-submit"]');
+    await expect(page.getByTestId("login-error")).toContainText("deactivated");
 
     // Clean up temporary user as Admin
     await loginAs(page, ADMIN_USER, ADMIN_PASS);
@@ -238,5 +324,35 @@ test.describe("GridSync WMS End-to-End Suite", () => {
     await page.getByRole("button", { name: `Delete ${username}` }).click();
     await page.getByRole("button", { name: "Remove Access" }).click();
     await expect(page.getByTestId(`user-row-${username}`)).toHaveCount(0);
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Responsive layout check across desktop, tablet, and mobile viewports", async ({ page }) => {
+    const errors = attachConsoleErrorTracker(page);
+    await loginAs(page, ADMIN_USER, ADMIN_PASS);
+
+    for (const vp of [
+      { name: "desktop", width: 1440, height: 900 },
+      { name: "tablet", width: 768, height: 1024 },
+      { name: "mobile", width: 375, height: 812 },
+    ]) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/dashboard");
+      await expect(page.getByTestId("kpi-total-locations")).toBeVisible();
+      const dashOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      );
+      expect(dashOverflow, `${vp.name} dashboard horizontal overflow`).toBe(false);
+
+      await page.goto("/warehouse");
+      await expect(page.getByTestId("grid-cell-A1")).toBeVisible();
+      const mapOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      );
+      expect(mapOverflow, `${vp.name} warehouse horizontal overflow`).toBe(false);
+    }
+
+    expect(errors).toEqual([]);
   });
 });
