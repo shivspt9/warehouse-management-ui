@@ -112,15 +112,15 @@ export function LoadPalletModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/65 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="load-pallet-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+      <div className="wms-surface w-full max-w-lg rounded-2xl shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#ECE9E1] px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#3B5BDB]">
               <PackagePlus className="h-5 w-5" />
             </div>
             <div>
@@ -135,7 +135,7 @@ export function LoadPalletModal({
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[#FAF9F6] hover:text-slate-600"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -156,8 +156,11 @@ export function LoadPalletModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="pallet-number" className="mb-1 block text-xs font-semibold text-slate-700">
-                Pallet Number <span className="text-rose-500">*</span>
+              <label
+                htmlFor="pallet-number"
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                Pallet Number <span className="text-rose-600">*</span>
               </label>
               <input
                 id="pallet-number"
@@ -166,13 +169,16 @@ export function LoadPalletModal({
                 value={palletNumber}
                 onChange={(e) => setPalletNumber(e.target.value)}
                 placeholder="e.g. PLT-1024"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="wms-input w-full rounded-xl px-3 py-2 text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="pallet-barcode" className="mb-1 block text-xs font-semibold text-slate-700">
-                Barcode <span className="text-rose-500">*</span>
+              <label
+                htmlFor="pallet-barcode"
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                Barcode <span className="text-rose-600">*</span>
               </label>
               <input
                 id="pallet-barcode"
@@ -181,14 +187,14 @@ export function LoadPalletModal({
                 value={barcode}
                 onChange={(e) => setBarcode(e.target.value)}
                 placeholder="e.g. 890100100999"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="wms-input w-full rounded-xl px-3 py-2 font-mono text-sm"
               />
             </div>
           </div>
 
           <div>
             <label htmlFor="item-name" className="mb-1 block text-xs font-semibold text-slate-700">
-              Item / Product Name <span className="text-rose-500">*</span>
+              Item / Product Name <span className="text-rose-600">*</span>
             </label>
             <input
               id="item-name"
@@ -197,14 +203,17 @@ export function LoadPalletModal({
               value={itemName}
               onChange={(e) => setItemName(e.target.value)}
               placeholder="e.g. Brushless DC Motors"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="wms-input w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="pallet-quantity" className="mb-1 block text-xs font-semibold text-slate-700">
-                Quantity <span className="text-rose-500">*</span>
+              <label
+                htmlFor="pallet-quantity"
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                Quantity <span className="text-rose-600">*</span>
               </label>
               <input
                 id="pallet-quantity"
@@ -214,20 +223,23 @@ export function LoadPalletModal({
                 step={1}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="wms-input w-full rounded-xl px-3 py-2 text-sm tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="destination-location" className="mb-1 block text-xs font-semibold text-slate-700">
-                Destination Location <span className="text-rose-500">*</span>
+              <label
+                htmlFor="destination-location"
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                Destination Location <span className="text-rose-600">*</span>
               </label>
               <select
                 id="destination-location"
                 name="location_code"
                 value={locationCode}
                 onChange={(e) => setLocationCode(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="wms-input w-full rounded-xl px-3 py-2 text-sm"
               >
                 {locations.map((loc) => {
                   const tag =
@@ -247,7 +259,10 @@ export function LoadPalletModal({
           </div>
 
           <div>
-            <label htmlFor="pallet-notes" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="pallet-notes"
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
               Notes (Optional)
             </label>
             <input
@@ -257,16 +272,16 @@ export function LoadPalletModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Receiving batch or handling instruction"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="wms-input w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[#ECE9E1] pt-4">
             <button
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="wms-btn-ghost rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
             >
               Cancel
             </button>
@@ -274,9 +289,9 @@ export function LoadPalletModal({
               type="submit"
               disabled={submitting}
               data-testid="submit-load-pallet"
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-60"
+              className="wms-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
             >
-              {submitting ? "Loading..." : "Confirm Load Pallet"}
+              {submitting ? "Loading…" : "Confirm Load Pallet"}
             </button>
           </div>
         </form>

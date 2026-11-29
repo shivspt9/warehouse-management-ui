@@ -16,6 +16,40 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
+const TOAST_CFG: Record<
+  ToastType,
+  { bg: string; border: string; iconColor: string; icon: React.ReactNode; accent: string }
+> = {
+  success: {
+    bg: "#fff",
+    border: "#bbf7d0",
+    iconColor: "#16a34a",
+    accent: "#22c55e",
+    icon: <CheckCircle2 className="h-5 w-5" />,
+  },
+  error: {
+    bg: "#fff",
+    border: "#fecaca",
+    iconColor: "#dc2626",
+    accent: "#ef4444",
+    icon: <XCircle className="h-5 w-5" />,
+  },
+  warning: {
+    bg: "#fff",
+    border: "#fde68a",
+    iconColor: "#d97706",
+    accent: "#f59e0b",
+    icon: <AlertTriangle className="h-5 w-5" />,
+  },
+  info: {
+    bg: "#fff",
+    border: "#bfdbfe",
+    iconColor: "#2563eb",
+    accent: "#3b82f6",
+    icon: <Info className="h-5 w-5" />,
+  },
+};
+
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -37,38 +71,33 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
+        className="fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
       >
         {toasts.map((toast) => {
-          const styles: Record<ToastType, string> = {
-            success: "border-emerald-200 bg-white text-slate-900",
-            error: "border-rose-200 bg-white text-slate-900",
-            warning: "border-amber-200 bg-white text-slate-900",
-            info: "border-blue-200 bg-white text-slate-900",
-          };
-          const icons: Record<ToastType, React.ReactNode> = {
-            success: <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />,
-            error: <XCircle className="h-5 w-5 shrink-0 text-rose-600" />,
-            warning: <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />,
-            info: <Info className="h-5 w-5 shrink-0 text-blue-600" />,
-          };
+          const cfg = TOAST_CFG[toast.type];
           return (
             <div
               key={toast.id}
               role="status"
-              className={`flex items-start gap-3 rounded-xl border p-4 shadow-lg transition-all ${styles[toast.type]}`}
+              className="toast-enter flex items-start gap-3 rounded-2xl p-4"
+              style={{
+                background: cfg.bg,
+                border: `1px solid ${cfg.border}`,
+                boxShadow: "0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)",
+                borderLeft: `4px solid ${cfg.accent}`,
+              }}
             >
-              {icons[toast.type]}
+              <span style={{ color: cfg.iconColor, flexShrink: 0 }}>{cfg.icon}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-slate-900">{toast.title}</p>
                 {toast.description && (
-                  <p className="mt-0.5 text-xs text-slate-600">{toast.description}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{toast.description}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => removeToast(toast.id)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1 text-slate-300 hover:text-slate-500"
                 aria-label="Dismiss notification"
               >
                 <X className="h-4 w-4" />

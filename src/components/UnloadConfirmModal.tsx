@@ -43,15 +43,15 @@ export function UnloadConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/65 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="unload-pallet-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+      <div className="wms-surface w-full max-w-md rounded-2xl shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#ECE9E1] px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
               <PackageMinus className="h-5 w-5" />
             </div>
             <div>
@@ -64,7 +64,7 @@ export function UnloadConfirmModal({
           <button
             type="button"
             onClick={() => !submitting && onClose()}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[#FAF9F6] hover:text-slate-600"
             aria-label="Close confirmation dialog"
           >
             <X className="h-5 w-5" />
@@ -81,21 +81,21 @@ export function UnloadConfirmModal({
             </div>
           )}
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+          <div className="rounded-xl border border-[#ECE9E1] bg-[#FAF9F6] p-4 text-sm">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-900">{pallet.pallet_number}</span>
-              <span className="rounded-md bg-slate-200/80 px-2 py-0.5 font-mono text-xs text-slate-700">
+              <span className="font-mono font-bold text-slate-900">{pallet.pallet_number}</span>
+              <span className="rounded-md border border-[#E5E1D8] bg-white px-2 py-0.5 font-mono text-xs text-slate-700">
                 {pallet.barcode}
               </span>
             </div>
-            <p className="mt-1.5 text-slate-700">{pallet.item_name}</p>
+            <p className="mt-1.5 font-medium text-slate-800">{pallet.item_name}</p>
             <p className="mt-1 text-xs text-slate-500">
               Quantity: <strong className="text-slate-700">{pallet.quantity} units</strong> · Bay{" "}
               <strong className="text-slate-700">{location.code}</strong>
             </p>
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <span>
               Unloading moves the pallet out via transient Transfer Point A1, removes it from
@@ -113,16 +113,16 @@ export function UnloadConfirmModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Outbound dock dispatch"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="wms-input w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[#ECE9E1] pt-3">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="wms-btn-ghost rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
             >
               Cancel
             </button>
@@ -131,9 +131,9 @@ export function UnloadConfirmModal({
               onClick={handleConfirm}
               disabled={submitting}
               data-testid="confirm-unload-button"
-              className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-60"
+              className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
             >
-              {submitting ? "Unloading..." : "Confirm Unload"}
+              {submitting ? "Unloading…" : "Confirm Unload"}
             </button>
           </div>
         </div>

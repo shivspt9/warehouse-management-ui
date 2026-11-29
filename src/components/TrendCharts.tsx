@@ -61,8 +61,8 @@ export function OccupancyTrendChart({ data }: ChartProps) {
       >
         <defs>
           <linearGradient id="occupancyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#2563eb" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#3B5BDB" stopOpacity="0.20" />
+            <stop offset="100%" stopColor="#3B5BDB" stopOpacity="0.01" />
           </linearGradient>
         </defs>
 
@@ -75,14 +75,14 @@ export function OccupancyTrendChart({ data }: ChartProps) {
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                stroke="#e2e8f0"
+                stroke="#ECE9E1"
                 strokeDasharray="3 3"
               />
               <text
                 x={padLeft - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-slate-400 text-[10px]"
+                className="fill-slate-400 font-mono text-[10px]"
               >
                 {tick}%
               </text>
@@ -90,11 +90,22 @@ export function OccupancyTrendChart({ data }: ChartProps) {
           );
         })}
 
+        {active && (
+          <line
+            x1={active.x}
+            y1={padTop}
+            x2={active.x}
+            y2={padTop + innerH}
+            stroke="#C7D2FE"
+            strokeWidth="1.5"
+          />
+        )}
+
         {areaPath && <path d={areaPath} fill="url(#occupancyGrad)" />}
         {points.length > 1 && (
           <polyline
             fill="none"
-            stroke="#2563eb"
+            stroke="#3B5BDB"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -109,18 +120,19 @@ export function OccupancyTrendChart({ data }: ChartProps) {
             onMouseLeave={() => setHoveredIdx(null)}
             className="cursor-pointer"
           >
+            <circle cx={p.x} cy={p.y} r="14" fill="transparent" />
             <circle
               cx={p.x}
               cy={p.y}
-              r={hoveredIdx === idx ? 6 : 4}
-              className="fill-blue-600 stroke-white"
+              r={hoveredIdx === idx ? 5.5 : 3.5}
+              className="fill-[#3B5BDB] stroke-white transition-all"
               strokeWidth="2"
             />
             <text
               x={p.x}
               y={height - 10}
               textAnchor="middle"
-              className="fill-slate-500 text-[10px] font-medium"
+              className="fill-slate-400 font-mono text-[10px] font-medium"
             >
               {formatShortDate(p.point.date)}
             </text>
@@ -129,9 +141,9 @@ export function OccupancyTrendChart({ data }: ChartProps) {
       </svg>
 
       {active && (
-        <div className="pointer-events-none absolute right-2 top-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs shadow-md">
-          <div className="font-semibold text-slate-900">{active.point.date}</div>
-          <div className="text-blue-700">
+        <div className="pointer-events-none absolute right-2 top-1 rounded-xl border border-[#E5E1D8] bg-white px-3 py-2 text-xs shadow-md">
+          <div className="font-mono font-semibold text-slate-900">{active.point.date}</div>
+          <div className="text-[#3B5BDB]">
             Occupancy: {Number(active.point.occupancy_percentage).toFixed(1)}% (
             {active.point.occupied_count}/{active.point.total_storage_locations} bays)
           </div>
@@ -164,7 +176,7 @@ export function FreeCapacityTrendChart({ data }: ChartProps) {
   const innerW = width - padLeft - padRight;
   const innerH = height - padTop - padBottom;
   const slotW = innerW / data.length;
-  const barW = Math.min(36, slotW * 0.56);
+  const barW = Math.min(34, slotW * 0.54);
 
   const active = hoveredIdx !== null ? data[hoveredIdx] : null;
 
@@ -185,14 +197,14 @@ export function FreeCapacityTrendChart({ data }: ChartProps) {
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                stroke="#e2e8f0"
+                stroke="#ECE9E1"
                 strokeDasharray="3 3"
               />
               <text
                 x={padLeft - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-slate-400 text-[10px]"
+                className="fill-slate-400 font-mono text-[10px]"
               >
                 {tick}
               </text>
@@ -218,13 +230,14 @@ export function FreeCapacityTrendChart({ data }: ChartProps) {
                 width={barW}
                 height={Math.max(2, barH)}
                 rx="6"
-                className={hoveredIdx === idx ? "fill-emerald-600" : "fill-emerald-500/85"}
+                fill={hoveredIdx === idx ? "#16A34A" : "#4ADE80"}
+                fillOpacity={hoveredIdx === idx ? 0.95 : 0.78}
               />
               <text
                 x={x + barW / 2}
                 y={Math.max(padTop + 10, y - 5)}
                 textAnchor="middle"
-                className="fill-emerald-800 text-[10px] font-semibold"
+                className="fill-emerald-800 font-mono text-[10px] font-semibold"
               >
                 {free}
               </text>
@@ -232,7 +245,7 @@ export function FreeCapacityTrendChart({ data }: ChartProps) {
                 x={x + barW / 2}
                 y={height - 10}
                 textAnchor="middle"
-                className="fill-slate-500 text-[10px] font-medium"
+                className="fill-slate-400 font-mono text-[10px] font-medium"
               >
                 {formatShortDate(point.date)}
               </text>
@@ -242,8 +255,8 @@ export function FreeCapacityTrendChart({ data }: ChartProps) {
       </svg>
 
       {active && (
-        <div className="pointer-events-none absolute right-2 top-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs shadow-md">
-          <div className="font-semibold text-slate-900">{active.date}</div>
+        <div className="pointer-events-none absolute right-2 top-1 rounded-xl border border-[#E5E1D8] bg-white px-3 py-2 text-xs shadow-md">
+          <div className="font-mono font-semibold text-slate-900">{active.date}</div>
           <div className="text-emerald-700">
             Free Bays: {active.free_count} / {active.total_storage_locations}
           </div>

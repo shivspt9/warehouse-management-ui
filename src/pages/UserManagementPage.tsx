@@ -205,19 +205,19 @@ export function UserManagementPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+    <div className="space-y-5">
+      {/* Search, Filter & Primary CTA Toolbar */}
+      <div className="wms-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
         <div className="flex flex-1 flex-wrap items-center gap-3">
-          <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
+          <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search username, name, email..."
+              placeholder="Search username, name, email…"
               data-testid="user-search-input"
-              className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="wms-input w-full rounded-xl py-2 pl-9 pr-3 text-sm"
             />
           </div>
 
@@ -225,7 +225,7 @@ export function UserManagementPage() {
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
             aria-label="Filter by role"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
+            className="wms-input rounded-xl px-3 py-2 text-sm text-slate-700"
           >
             <option value="">All Roles</option>
             <option value="ADMIN">Admin</option>
@@ -241,61 +241,72 @@ export function UserManagementPage() {
             setCreateOpen(true);
           }}
           data-testid="open-create-user-modal"
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700"
+          className="wms-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
         >
           <UserPlus className="h-4 w-4" />
           Create User
         </button>
       </div>
 
-      {/* Users Table */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      {/* Users Directory Table */}
+      <section className="wms-surface overflow-hidden rounded-2xl">
+        <div className="flex items-center justify-between border-b border-[#ECE9E1] px-5 py-4">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-blue-600" />
+            <ShieldCheck className="h-4 w-4 text-[#3B5BDB]" />
             <h2 className="text-sm font-bold text-slate-900">
               Authorized Personnel ({users.length})
             </h2>
           </div>
-          <span className="text-xs text-slate-500">Admin-only access control</span>
+          <span className="rounded-full border border-[#E5E1D8] bg-[#FAF9F6] px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
+            Admin RBAC Directory
+          </span>
         </div>
 
         {error ? (
-          <div className="p-6 text-center text-sm text-rose-600">{error}</div>
+          <div className="p-8 text-center text-sm text-rose-600">{error}</div>
         ) : loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading users...</div>
+          <div className="p-10 text-center text-sm text-slate-400">Loading directory…</div>
         ) : users.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-sm text-slate-400">
             No user accounts matched your filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto thin-scroll">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+              <thead className="border-b border-[#ECE9E1] bg-[#FAF9F6] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">User</th>
-                  <th className="px-5 py-3 font-semibold">Email</th>
-                  <th className="px-5 py-3 font-semibold">Role</th>
-                  <th className="px-5 py-3 font-semibold">Status</th>
-                  <th className="px-5 py-3 font-semibold">Created</th>
-                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                  <th className="px-5 py-3">User</th>
+                  <th className="px-5 py-3">Email</th>
+                  <th className="px-5 py-3">Role</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3">Created</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {users.map((u) => {
                   const isSelf = currentUser?.id === u.id;
                   return (
-                    <tr key={u.id} data-testid={`user-row-${u.username}`} className="hover:bg-slate-50/70">
+                    <tr key={u.id} data-testid={`user-row-${u.username}`} className="wms-table-row">
                       <td className="px-5 py-3.5">
-                        <div className="font-semibold text-slate-900">
-                          {u.full_name || u.username}
-                          {isSelf && (
-                            <span className="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
-                              You
-                            </span>
-                          )}
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E1D8] bg-[#F7F6F3] font-mono text-xs font-bold text-slate-700">
+                            {(u.full_name || u.username).charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-slate-900">
+                              {u.full_name || u.username}
+                              {isSelf && (
+                                <span className="ml-1.5 rounded bg-[#EEF2FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#3B5BDB]">
+                                  You
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-mono text-[11px] text-slate-400">
+                              @{u.username}
+                            </div>
+                          </div>
                         </div>
-                        <div className="font-mono text-[11px] text-slate-500">@{u.username}</div>
                       </td>
                       <td className="px-5 py-3.5 text-slate-600">{u.email || "—"}</td>
                       <td className="px-5 py-3.5">
@@ -306,7 +317,7 @@ export function UserManagementPage() {
                               aria-label={`Change role for ${u.username}`}
                               value={u.role}
                               onChange={(e) => handleRoleChange(u, e.target.value as UserRole)}
-                              className="rounded border border-slate-200 bg-white px-1.5 py-1 text-[11px] text-slate-700"
+                              className="wms-input rounded-lg px-2 py-1 text-[11px] text-slate-700"
                             >
                               <option value="ADMIN">ADMIN</option>
                               <option value="TECHNICIAN">TECHNICIAN</option>
@@ -317,16 +328,18 @@ export function UserManagementPage() {
                       </td>
                       <td className="px-5 py-3.5">
                         {u.is_active ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-600">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-500">
+                            <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
                             Inactive
                           </span>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500">
+                      <td className="px-5 py-3.5 font-mono text-[11px] text-slate-400">
                         {new Date(u.created_at).toLocaleDateString()}
                       </td>
                       <td className="px-5 py-3.5">
@@ -340,7 +353,7 @@ export function UserManagementPage() {
                               setResetTarget(u);
                             }}
                             title="Reset Password"
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                            className="wms-btn-ghost inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold"
                           >
                             <KeyRound className="h-3.5 w-3.5" />
                             Reset PW
@@ -351,7 +364,7 @@ export function UserManagementPage() {
                             disabled={isSelf}
                             onClick={() => handleToggleActive(u)}
                             title={u.is_active ? "Deactivate access" : "Reactivate access"}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="wms-btn-ghost inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {u.is_active ? (
                               <>
@@ -371,7 +384,7 @@ export function UserManagementPage() {
                             disabled={isSelf}
                             onClick={() => setDeleteTarget(u)}
                             title="Remove user access"
-                            className="inline-flex items-center rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex items-center rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40"
                             aria-label={`Delete ${u.username}`}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -390,20 +403,20 @@ export function UserManagementPage() {
       {/* Create User Modal */}
       {createOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/65 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-user-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <div className="wms-surface w-full max-w-md rounded-2xl shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#ECE9E1] px-6 py-4">
               <h3 id="create-user-title" className="text-base font-bold text-slate-900">
                 Create New User Account
               </h3>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-[#FAF9F6] hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -426,7 +439,7 @@ export function UserManagementPage() {
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
                   placeholder="e.g. tech_maya"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  className="wms-input w-full rounded-xl px-3 py-2 text-sm"
                 />
               </div>
 
@@ -438,7 +451,7 @@ export function UserManagementPage() {
                   value={newFullName}
                   onChange={(e) => setNewFullName(e.target.value)}
                   placeholder="e.g. Maya Patel"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  className="wms-input w-full rounded-xl px-3 py-2 text-sm"
                 />
               </div>
 
@@ -451,7 +464,7 @@ export function UserManagementPage() {
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
                     placeholder="maya@company.com"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                    className="wms-input w-full rounded-xl px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
@@ -460,7 +473,7 @@ export function UserManagementPage() {
                     name="role"
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value as UserRole)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
+                    className="wms-input w-full rounded-xl px-3 py-2 text-sm"
                   >
                     <option value="TECHNICIAN">TECHNICIAN</option>
                     <option value="AUDITOR">AUDITOR</option>
@@ -479,15 +492,15 @@ export function UserManagementPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  className="wms-input w-full rounded-xl px-3 py-2 text-sm"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="flex justify-end gap-2 border-t border-[#ECE9E1] pt-3">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
+                  className="wms-btn-ghost rounded-xl px-4 py-2 text-sm font-semibold"
                 >
                   Cancel
                 </button>
@@ -495,9 +508,9 @@ export function UserManagementPage() {
                   type="submit"
                   disabled={creating}
                   data-testid="submit-create-user"
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="wms-btn-primary rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
                 >
-                  {creating ? "Creating..." : "Create Account"}
+                  {creating ? "Creating…" : "Create Account"}
                 </button>
               </div>
             </form>
@@ -508,19 +521,19 @@ export function UserManagementPage() {
       {/* Reset Password Modal */}
       {resetTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/65 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <div className="wms-surface w-full max-w-md rounded-2xl shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#ECE9E1] px-6 py-4">
               <h3 className="text-base font-bold text-slate-900">
                 Reset Password · @{resetTarget.username}
               </h3>
               <button
                 type="button"
                 onClick={() => setResetTarget(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-[#FAF9F6] hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -539,7 +552,7 @@ export function UserManagementPage() {
                   type="password"
                   value={resetPassword}
                   onChange={(e) => setResetPassword(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="wms-input w-full rounded-xl px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -550,23 +563,23 @@ export function UserManagementPage() {
                   type="password"
                   value={resetConfirm}
                   onChange={(e) => setResetConfirm(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="wms-input w-full rounded-xl px-3 py-2 text-sm"
                 />
               </div>
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="flex justify-end gap-2 border-t border-[#ECE9E1] pt-3">
                 <button
                   type="button"
                   onClick={() => setResetTarget(null)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
+                  className="wms-btn-ghost rounded-xl px-4 py-2 text-sm font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={resetting}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                  className="wms-btn-primary rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
                 >
-                  {resetting ? "Updating..." : "Update Password"}
+                  {resetting ? "Updating…" : "Update Password"}
                 </button>
               </div>
             </form>
@@ -577,11 +590,11 @@ export function UserManagementPage() {
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/65 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="wms-surface w-full max-w-sm rounded-2xl p-6 shadow-2xl">
             <h3 className="text-base font-bold text-slate-900">Remove User Access</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-600">
               Permanently remove user <strong>@{deleteTarget.username}</strong>? Historical pallet
@@ -591,7 +604,7 @@ export function UserManagementPage() {
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700"
+                className="wms-btn-ghost rounded-xl px-3.5 py-2 text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -599,9 +612,9 @@ export function UserManagementPage() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDeleteConfirm}
-                className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+                className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
               >
-                {deleting ? "Removing..." : "Remove Access"}
+                {deleting ? "Removing…" : "Remove Access"}
               </button>
             </div>
           </div>

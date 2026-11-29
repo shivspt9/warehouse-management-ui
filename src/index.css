@@ -1,26 +1,300 @@
 @import "tailwindcss";
 
+/* =========================================================
+   GridSync WMS — Industrial Precision Design System
+   ========================================================= */
+
 @layer base {
+  :root {
+    /* — Deep Ink Sidebar & Surfaces — */
+    --ink-950: #090b10;
+    --ink-900: #0e1118;
+    --ink-800: #161b26;
+    --ink-700: #1f2636;
+    --ink-600: #2c364c;
+    --ink-500: #46536e;
+    --ink-400: #697794;
+    --ink-300: #919eb6;
+    --ink-200: #c2cbd9;
+    --ink-100: #e3e8f0;
+
+    /* — Warm Architectural Canvas — */
+    --canvas: #f7f6f3;
+    --canvas-subtle: #f1efe9;
+    --canvas-border: #e5e1d8;
+    --surface: #ffffff;
+    --surface-hover: #fbfaf7;
+
+    /* — Accent (Precision Cobalt) — */
+    --accent: #3b5bdb;
+    --accent-hover: #2f4bc4;
+    --accent-soft: #eef2ff;
+    --accent-border: #c7d2fe;
+
+    /* — Bay States — */
+    --empty-bg: #f2fbf5;
+    --empty-bg-hover: #e4f7eb;
+    --empty-border: #86efac;
+    --empty-border-hover: #22c55e;
+    --empty-text: #14532d;
+
+    --occupied-bg: #fff5f5;
+    --occupied-bg-hover: #ffe8e8;
+    --occupied-border: #fca5a5;
+    --occupied-border-hover: #ef4444;
+    --occupied-text: #450a0a;
+
+    --transfer-bg: #fffbeb;
+    --transfer-bg-hover: #fef3c7;
+    --transfer-border: #f59e0b;
+    --transfer-text: #451a03;
+
+    /* — Typography — */
+    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-ui);
+    background-color: var(--canvas);
+    color: #111827;
+    line-height: 1.5;
   }
 
   code,
-  .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  .font-mono,
+  [class*="font-mono"] {
+    font-family: var(--font-mono);
   }
 }
 
+/* =========================================================
+   Utility & Component Primitives
+   ========================================================= */
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
 }
 
+.wms-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--canvas-border);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+}
+
+.wms-btn-ghost {
+  background-color: var(--surface);
+  border: 1px solid var(--canvas-border);
+  color: #374151;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.wms-btn-ghost:hover:not(:disabled) {
+  background-color: var(--canvas-subtle);
+  border-color: #d6d0c4;
+  color: #111827;
+}
+
+.wms-btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+}
+.wms-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  box-shadow: 0 4px 12px rgba(59, 91, 219, 0.22);
+}
+.wms-btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.wms-input {
+  background-color: #ffffff;
+  border: 1px solid #d5d0c5;
+  color: #111827;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.wms-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.14);
+}
+
+/* Sidebar active indicator pill */
+.nav-link-item {
+  color: var(--ink-300);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.nav-link-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+.nav-active-pill {
+  position: relative;
+  background-color: rgba(59, 91, 219, 0.2);
+  color: #ffffff;
+}
+.nav-active-pill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 58%;
+  background: #60a5fa;
+  border-radius: 0 3px 3px 0;
+}
+
+/* Transfer point architectural stripe texture */
 .transfer-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(245, 158, 11, 0.08),
-    rgba(245, 158, 11, 0.08) 10px,
-    rgba(59, 130, 246, 0.08) 10px,
-    rgba(59, 130, 246, 0.08) 20px
+    rgba(245, 158, 11, 0.09),
+    rgba(245, 158, 11, 0.09) 7px,
+    transparent 7px,
+    transparent 14px
   );
+}
+
+/* Precision Warehouse Bay Cells */
+.bay-cell {
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    opacity 150ms ease;
+}
+.bay-cell:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(15, 17, 23, 0.06);
+}
+.bay-cell:active {
+  transform: translateY(0);
+}
+
+.bay-cell-empty {
+  background-color: var(--empty-bg);
+  border: 1.5px solid var(--empty-border);
+  color: var(--empty-text);
+}
+.bay-cell-empty:hover {
+  background-color: var(--empty-bg-hover);
+  border-color: var(--empty-border-hover);
+}
+
+.bay-cell-occupied {
+  background-color: var(--occupied-bg);
+  border: 1.5px solid var(--occupied-border);
+  color: var(--occupied-text);
+  box-shadow: inset 0 3px 0 0 #ef4444;
+}
+.bay-cell-occupied:hover {
+  background-color: var(--occupied-bg-hover);
+  border-color: var(--occupied-border-hover);
+}
+
+.bay-cell-transfer {
+  background-color: var(--transfer-bg);
+  border: 1.5px dashed var(--transfer-border);
+  color: var(--transfer-text);
+}
+.bay-cell-transfer:hover {
+  background-color: var(--transfer-bg-hover);
+  border-color: #d97706;
+}
+
+.bay-cell-selected {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(59, 91, 219, 0.12);
+}
+
+/* KPI Editorial Numerals */
+.kpi-hero {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-number {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle live telemetry indicators */
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.status-pulse {
+  animation: status-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes ring-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+  70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+.shuttle-active-ring {
+  animation: ring-pulse 2.2s ease-out infinite;
+}
+
+/* Table row hover */
+.wms-table-row {
+  border-bottom: 1px solid #efece4;
+  transition: background-color 110ms ease;
+}
+.wms-table-row:hover {
+  background-color: #faf9f6;
+}
+
+/* Thin subtle scrollbar */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d1cdc2 transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #d1cdc2;
+  border-radius: 3px;
+}
+
+/* Toast animation */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.toast-enter {
+  animation: toast-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* Consistent accessible focus ring */
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
