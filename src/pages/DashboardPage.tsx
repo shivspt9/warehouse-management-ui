@@ -671,18 +671,17 @@ export function DashboardPage() {
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[#ECE9E1] bg-[#FAF9F6] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   <tr>
-                    <th className="px-3.5 py-3">Action</th>
-                    <th className="px-3.5 py-3">Pallet</th>
+                    <th className="px-4 py-3">Action</th>
+                    <th className="px-3 py-3">Pallet</th>
                     <th className="px-3 py-3">Bay</th>
-                    <th className="px-3.5 py-3">Item (Qty)</th>
-                    <th className="px-3 py-3">Operator</th>
-                    <th className="px-3.5 py-3 text-right">Time</th>
+                    <th className="px-3 py-3">Item (Qty)</th>
+                    <th className="px-4 py-3 text-right">Operator / Time</th>
                   </tr>
                 </thead>
                 <tbody>
                   {stats.recent_activities.map((tx) => (
                     <tr key={tx.id} className="wms-table-row">
-                      <td className="px-3.5 py-2.5 whitespace-nowrap">
+                      <td className="px-4 py-2.5 whitespace-nowrap">
                         {tx.action === "LOAD" ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10.5px] font-semibold text-[#3B5BDB]">
                             <ArrowDownLeft className="h-3 w-3" />
@@ -695,7 +694,7 @@ export function DashboardPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5 whitespace-nowrap font-mono font-semibold text-slate-900">
+                      <td className="px-3 py-2.5 whitespace-nowrap font-mono font-semibold text-slate-900">
                         {tx.pallet_number}
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap">
@@ -703,22 +702,24 @@ export function DashboardPage() {
                           {tx.location_code}
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-700">
-                        <div className="max-w-[130px] truncate font-medium">{tx.item_name}</div>
+                      <td className="px-3 py-2.5 text-slate-700">
+                        <div className="max-w-[140px] truncate font-medium">{tx.item_name}</div>
                         <div className="font-mono text-[10px] text-slate-400">
                           Qty: {tx.quantity}
                         </div>
                       </td>
-                      <td className="px-3.5 py-2.5 whitespace-nowrap text-slate-500">
-                        {tx.performed_by_username || "—"}
-                      </td>
-                      <td className="px-3.5 py-2.5 whitespace-nowrap text-right font-mono text-[11px] text-slate-400">
-                        {new Date(tx.created_at).toLocaleString([], {
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                      <td className="px-4 py-2.5 whitespace-nowrap text-right">
+                        <div className="font-medium text-slate-700">
+                          {tx.performed_by_username || "—"}
+                        </div>
+                        <div className="font-mono text-[10px] text-slate-400">
+                          {new Date(tx.created_at).toLocaleString([], {
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </div>
                       </td>
                     </tr>
                   ))}
