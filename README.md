@@ -78,3 +78,9 @@ npm run test:e2e
 - Real-time map synchronization uses 3-second HTTP polling instead of WebSockets; changes made by another user appear within 3–4 seconds.
 - Free-tier PaaS hosting (such as Render free tier) may experience 30–50 second cold starts after periods of inactivity.
 - Shuttle telemetry is persisted in the database without physical PLC/hardware integration.
+
+## Deploy to Vercel
+
+Deploy this repository with Vercel:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/shivspt9/warehouse-management-ui&project-name=warehouse-management-ui)
