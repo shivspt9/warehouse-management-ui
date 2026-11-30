@@ -328,6 +328,71 @@ test.describe("GridSync WMS End-to-End Suite", () => {
     expect(errors).toEqual([]);
   });
 
+  test("Additional auth, shuttle admin, and mobile navigation checks", async ({ page, request }) => {
+    const errors = attachConsoleErrorTracker(page);
+
+    await page.goto("/login");
+    await page.click('[data-testid="login-submit"]');
+    await expect(page.getByTestId("login-error")).toContainText("both");
+
+    await page.fill('input[name="username"]', "wrong-user");
+    await page.fill('input[name="password"]', "wrong-password");
+    await page.click('[data-testid="login-submit"]');
+    await expect(page.getByTestId("login-error")).toContainText("Invalid");
+
+    await page.fill('input[name="username"]', ADMIN_USER);
+    await page.fill('input[name="password"]', ADMIN_PASS);
+    await page.getByRole("button", { name: "Show password" }).click();
+    await expect(page.locator('input[name="password"]')).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Hide password" }).click();
+    await expect(page.locator('input[name="password"]')).toHaveAttribute("type", "password");
+
+    await page.getByRole("button", { name: "Copy ADMIN username" }).click();
+    await expect(page.getByRole("button", { name: "Copy ADMIN username" }).locator("svg")).toBeVisible();
+
+    await page.click('[data-testid="login-submit"]');
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    await page.goto("/users");
+    await expect(page).toHaveURL(/\/users/);
+
+    await page.goto("/shuttle");
+    await expect(page).toHaveURL(/\/shuttle/);
+    await page.getByRole("button", { name: "Update" }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Refresh Status" }).click();
+    await expect(page.getByTestId("shuttle-card-SH-01")).toBeVisible();
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.getByRole("button", { name: "Open navigation menu" }).click();
+    await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+    await page.getByRole("link", { name: "Dashboard" }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    await page.getByRole("button", { name: "Open navigation menu" }).click();
+    await page.getByRole("button", { name: "Close navigation menu" }).click();
+    await expect(page.getByRole("navigation", { name: "Primary navigation" })).toHaveCount(0);
+
+    await logout(page);
+
+    await loginAs(page, TECH_USER, TECH_PASS);
+    await page.goto("/users");
+    await expect(page).not.toHaveURL(/\/users/);
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    const techToken = await page.evaluate(() => localStorage.getItem("wms_access_token"));
+    const shuttlePatch = await request.patch(`${API_URL}/shuttles/1/`, {
+      headers: { Authorization: `Bearer ${techToken}` },
+      data: { battery_percentage: 50 },
+    });
+    expect(shuttlePatch.status()).toBe(403);
+
+    await logout(page);
+    expect(errors).toEqual([]);
+  });
+
   test("Responsive layout check across desktop, tablet, and mobile viewports", async ({ page }) => {
     const errors = attachConsoleErrorTracker(page);
     await loginAs(page, ADMIN_USER, ADMIN_PASS);
