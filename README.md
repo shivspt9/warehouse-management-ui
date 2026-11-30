@@ -70,8 +70,9 @@ npm run test:e2e
 
 ## Deployment Links
 
-- **Frontend UI URL**: Pending live deployment (configured for Vercel / Netlify via `vercel.json` and `netlify.toml`)
-- **Backend API URL**: Pending live deployment (configured for Render via `render.yaml` and `Procfile`)
+- **Live Frontend UI (Vercel):** https://warehouse-management-ui-gamma.vercel.app
+- **Live Backend API (Vercel):** https://warehouse-management-api-lake.vercel.app
+- **API Health Check:** https://warehouse-management-api-lake.vercel.app/api/health/
 
 ## Known Limitations
 
