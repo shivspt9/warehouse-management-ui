@@ -2,6 +2,12 @@
 
 Production-quality React + TypeScript + Tailwind CSS frontend for the GridSync 5×5 Warehouse Management System.
 
+## Documentation & Related Repositories
+
+- **[Architecture & System Design (`DESIGN.md`)](./DESIGN.md)** — Database schema, partial unique constraints, RBAC matrix, concurrency handling, and 7-day occupancy calculation method.
+- **[AI Usage Disclosure (`AI_USAGE.md`)](./AI_USAGE.md)** — Summary of AI assistance, manual/automated verification, and refinements.
+- **[Backend API Setup Instructions (`warehouse-management-api`)](https://github.com/shivspt9/warehouse-management-api#setup--installation)** — Python/Django installation, environment variables, migrations, seeding (`seed_wms`), and full [API README](https://github.com/shivspt9/warehouse-management-api/blob/main/README.md).
+
 ## Overview
 
 GridSync WMS provides real-time operational visibility and inventory control for an automated 5×5 warehouse bay (`A1`–`E5`), featuring:
